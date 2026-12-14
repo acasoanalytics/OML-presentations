@@ -322,6 +322,8 @@ button{font-family:inherit}
 @media (max-width:900px){.rail{display:none}.stage,.bar{left:0}}
 @media print{
   @page{size:1920px 1080px;margin:0}
+  /* print backgrounds, colours and background images even when the dialog's "Background graphics" box is off */
+  html,body,*,*::before,*::after{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
   body{background:#fff;overflow:visible}
   .rail,.bar,.fab{display:none!important}
   .stage{position:static;display:block}
