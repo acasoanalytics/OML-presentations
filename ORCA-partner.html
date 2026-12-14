@@ -40,6 +40,14 @@ button{font-family:inherit}
 .bar .ct b{color:#fff}
 .bar .sep{width:1px;height:16px;background:#3a3a3c}
 .bar .txt{font-size:13px;padding:6px 10px}
+/* copy-link and print buttons, same form as the other Owlstone decks */
+.fab{position:fixed;bottom:5px;z-index:40;width:34px;height:34px;border-radius:999px;border:1px solid #0c4ba0;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background 120ms ease}
+.fab:focus-visible{outline:3px solid #8fb0de;outline-offset:2px}
+.fab.copy{right:58px;background:#fff;color:#0c4ba0;box-shadow:0 2px 8px rgba(12,75,160,.18)}
+.fab.copy:hover{background:#e6eef8}
+.fab.print{right:16px;background:#0c4ba0;color:#fff;box-shadow:0 2px 8px rgba(12,75,160,.28)}
+.fab.print:hover{background:#093a7d;border-color:#093a7d}
+.fab .ok{display:none}.fab.done .ok{display:block}.fab.done .ln{display:none}
 .bar kbd{font-family:inherit;font-size:11px;background:#2a2a2c;border-radius:4px;padding:2px 6px;margin-left:6px;color:#cfcfcf}
 
 /* slide */
@@ -315,10 +323,11 @@ button{font-family:inherit}
 @media print{
   @page{size:1920px 1080px;margin:0}
   body{background:#fff;overflow:visible}
-  .rail,.bar{display:none!important}
+  .rail,.bar,.fab{display:none!important}
   .stage{position:static;display:block}
   .scaler{transform:none!important;width:auto;height:auto}
   .slide{display:block!important;page-break-after:always;break-after:page}
+  .scaler>.slide:last-child{page-break-after:auto;break-after:auto}
   .shot img,.shot video{transition:none}
 }
 </style>
@@ -593,6 +602,14 @@ button{font-family:inherit}
   <span class="sep"></span>
   <button type="button" class="txt" id="reset">Reset <kbd>R</kbd></button>
 </div>
+<button type="button" class="fab copy" id="copylink" title="Copy a link to this version of the deck" aria-label="Copy link to this deck">
+  <svg class="ln" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+  <svg class="ok" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+</button>
+<button type="button" class="fab print" id="printpdf" title="Print / save as PDF" aria-label="Print or save as PDF">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+</button>
+<span id="fabmsg" role="status" aria-live="polite" style="position:absolute;left:-9999px"></span>
 
 <script>
 /* ---------- one entry for each partner ----------
@@ -688,6 +705,21 @@ var PARTNER = {};
     var over = function () { var r = sl.getBoundingClientRect(), k = r.width / 1920 || 1; return (ol.getBoundingClientRect().bottom - r.top) / k > 977; };
     while (over() && fs > 18) { fs -= 0.5; lis.forEach(function (li) { li.style.fontSize = fs + 'px'; }); }
     sl.style.cssText = was;
+  })();
+
+  /* copy-link and print buttons */
+  (function () {
+    var cb = $('#copylink'), pb = $('#printpdf'), msg = $('#fabmsg');
+    function copy(text) {
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text); return true; } } catch (e) {}
+      try { var ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;top:-1000px;opacity:0'; document.body.appendChild(ta); ta.select(); var ok = document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (e) { return false; }
+    }
+    if (cb) cb.addEventListener('click', function () {
+      var ok = copy(location.href.replace(/#.*$/, ''));
+      if (msg) msg.textContent = ok ? 'Link copied' : 'Could not copy the link';
+      if (ok) { cb.classList.add('done'); clearTimeout(cb._t); cb._t = setTimeout(function () { cb.classList.remove('done'); if (msg) msg.textContent = ''; }, 1800); }
+    });
+    if (pb) pb.addEventListener('click', function () { try { window.print(); } catch (e) {} });
   })();
 
   var slides = $$('#scaler > .slide');
