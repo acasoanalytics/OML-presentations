@@ -709,6 +709,22 @@ var PARTNER = {};
     sl.style.cssText = was;
   })();
 
+  /* timeline labels on the pathway slide: a long test name is centred under the first dot and runs off the left edge,
+     so left-align it (and the line under it) with the dot when it does not fit */
+  (function () {
+    $$('#scaler svg.tl').forEach(function (svg) {
+      var sl = svg.closest('.slide'); if (!sl) return;
+      var was = sl.style.cssText; sl.style.display = 'block'; sl.style.visibility = 'hidden';
+      $$('text[data-p]', svg).forEach(function (t) {
+        var bb; try { bb = t.getBBox(); } catch (e) { return; }
+        if (bb.x >= 4) return;
+        var cx = +t.getAttribute('x'), left = String(cx - 15);
+        $$('text', svg).forEach(function (u) { if (+u.getAttribute('x') === cx && u.getAttribute('text-anchor') === 'middle') { u.setAttribute('text-anchor', 'start'); u.setAttribute('x', left); } });
+      });
+      sl.style.cssText = was;
+    });
+  })();
+
   /* copy-link and print buttons */
   (function () {
     var cb = $('#copylink'), pb = $('#printpdf'), msg = $('#fabmsg');
